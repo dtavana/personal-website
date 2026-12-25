@@ -3,13 +3,14 @@
   location: "Cambridge, MA"
   start: "2025-11"
   end: "Present"
-  summary: "Working on cloud database storage systems for AlloyDB."
+  summary: "Building data protection infrastructure for AlloyDB's next-generation storage architecture."
   highlights:
-    - "Designing and building backend storage infrastructure in Go for Google Cloud AlloyDB."
+    - "Designing and implementing data protection infrastructure in Go for Google Cloud AlloyDB's next-generation storage architecture."
     - "Authoring technical design documents, defining internal API contracts, and driving architectural consensus across cross-functional teams."
   tags:
     - "Go"
     - "AlloyDB"
+    - "Data Protection"
     - "Storage Systems"
     - "Distributed Systems"
 
