@@ -12,6 +12,7 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 	"github.com/dtavana/personal-website/internal/content"
 	"github.com/dtavana/personal-website/internal/homelab"
+	"github.com/dtavana/personal-website/internal/homeassistant"
 	authmw "github.com/dtavana/personal-website/internal/middleware"
 	"github.com/dtavana/personal-website/internal/pihole"
 	"github.com/dtavana/personal-website/internal/store"
@@ -21,14 +22,15 @@ import (
 
 // Server wires the Huma API, static Astro assets, and shared dependencies.
 type Server struct {
-	version   string
-	startedAt time.Time
-	portfolio *content.Portfolio
-	homelab   *homelab.Client
-	store     store.Store
-	pihole    *pihole.Client
-	logger    *slog.Logger
-	staticFS  fs.FS
+	version       string
+	startedAt     time.Time
+	portfolio     *content.Portfolio
+	homelab       *homelab.Client
+	store         store.Store
+	pihole        *pihole.Client
+	homeAssistant *homeassistant.Client
+	logger        *slog.Logger
+	staticFS      fs.FS
 }
 
 // Config configures a new HTTP server instance.
@@ -39,6 +41,7 @@ type Config struct {
 	Homelab          *homelab.Client
 	Store            store.Store
 	Pihole           *pihole.Client
+	HomeAssistant    *homeassistant.Client
 	Logger           *slog.Logger
 	StaticFS         fs.FS
 }
@@ -99,6 +102,7 @@ func NewInternalRouter(cfg Config) http.Handler {
 	s.registerPortfolioRoutes(humaAPI, "/internal/api/v1")
 	s.registerHomelabRoutes(humaAPI, "/internal/api/v1")
 	s.registerPiholeRoutes(humaAPI, "/internal/api/v1")
+	s.registerHomeRoutes(humaAPI, "/internal/api/v1")
 
 	return r
 }
@@ -114,14 +118,15 @@ func newBaseServer(cfg Config) (*Server, *chi.Mux) {
 	}
 
 	s := &Server{
-		version:   version,
-		startedAt: time.Now(),
-		portfolio: cfg.Portfolio,
-		homelab:   cfg.Homelab,
-		store:     cfg.Store,
-		pihole:    cfg.Pihole,
-		logger:    logger,
-		staticFS:  cfg.StaticFS,
+		version:       version,
+		startedAt:     time.Now(),
+		portfolio:     cfg.Portfolio,
+		homelab:       cfg.Homelab,
+		store:         cfg.Store,
+		pihole:        cfg.Pihole,
+		homeAssistant: cfg.HomeAssistant,
+		logger:        logger,
+		staticFS:      cfg.StaticFS,
 	}
 
 	r := chi.NewRouter()
