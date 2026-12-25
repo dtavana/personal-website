@@ -5,7 +5,7 @@ summary: "Serverless webhook dispatch middleman built at WPI with TypeScript, AW
 status: "Completed"
 featured: true
 repo: ""
-demo: "https://digital.wpi.edu/downloads/2n49t521z"
+demo: "https://digital.wpi.edu/concern/student_works/v979v637n"
 date: "2022-12-01"
 tags:
   - "TypeScript"
@@ -25,4 +25,5 @@ Built at Worcester Polytechnic Institute as a Major Qualifying Project (2022–2
 
 ## Publication
 
-- [Webhooks-as-a-Service: A Custom API Design (Digital WPI PDF)](https://digital.wpi.edu/downloads/2n49t521z) — co-authored with Thomas (Cole) Varney, Vishnu Priya Dendukuri, and John Higgins.
+- [Webhooks-as-a-Service: A Custom API Design — Digital WPI](https://digital.wpi.edu/concern/student_works/v979v637n) — co-authored with Thomas (Cole) Varney, Vishnu Priya Dendukuri, and John Higgins.
+- [Read in Web PDF Viewer](https://digital.wpi.edu/pdfviewer/2n49t521z)
