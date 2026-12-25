@@ -1,0 +1,18 @@
+- institution: "University of Illinois Urbana-Champaign"
+  degree: "M.S."
+  field: "Computer Science"
+  location: "Remote"
+  start: "2024-01"
+  end: "2026-12"
+  highlights:
+    - "GPA: 4.0 / 4.0"
+
+- institution: "Worcester Polytechnic Institute (WPI)"
+  degree: "B.S."
+  field: "Computer Science"
+  location: "Worcester, MA"
+  start: "2019-09"
+  end: "2023-03"
+  highlights:
+    - "GPA: 3.68 / 4.0"
+    - "Member, Upsilon Pi Epsilon (Computer Science Honor Society)"

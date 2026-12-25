@@ -1,0 +1,118 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getPortfolio, formatPeriod } from "../lib/content";
+import { Briefcase, GraduationCap, MapPin } from "lucide-react";
+
+const { profile, experience, education } = getPortfolio();
+---
+
+<BaseLayout
+  title={`Experience — ${profile.name}`}
+  description={`Work experience and education for ${profile.name}.`}
+  activeNav="experience"
+>
+  <section class="hybrid-card-primary rounded-2xl p-8">
+    <div class="mb-3 flex items-center gap-2">
+      <span class="hybrid-status-amber inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[11px] font-semibold uppercase tracking-wide">
+        <Briefcase className="h-3 w-3" />
+        Career Timeline
+      </span>
+    </div>
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+      Experience &amp; Education
+    </h1>
+    <p class="hybrid-muted mt-3 max-w-2xl text-sm leading-relaxed">
+      Roles, engineering highlights, and academic background focused on backend systems, distributed infrastructure, and cloud-native automation.
+    </p>
+  </section>
+
+  <!-- Work Experience -->
+  <section class="mt-12">
+    <div class="mb-5 flex items-center justify-between">
+      <h2 class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+        <span class="inline-block h-3 w-3 rounded-xs border border-zinc-950 bg-amber-300"></span>
+        Work Experience
+      </h2>
+      <span class="hybrid-chip rounded-lg px-2.5 py-0.5 font-mono-tech text-xs font-semibold">
+        {experience.length} {experience.length === 1 ? "role" : "roles"}
+      </span>
+    </div>
+
+    <div class="hybrid-card overflow-hidden rounded-2xl">
+      {experience.map((job, idx) => (
+        <article class:list={["grid gap-4 p-6 sm:p-7 md:grid-cols-4 md:gap-6", idx > 0 && "hybrid-divider border-t-2"]}>
+          <div class="hybrid-subtle font-mono-tech text-xs">
+            <p class="font-semibold">{formatPeriod(job.start, job.end)}</p>
+            <p class="mt-1.5 inline-flex items-center gap-1">
+              <MapPin className="h-3 w-3" />
+              {job.location}
+            </p>
+          </div>
+          <div class="md:col-span-3">
+            <h3 class="text-lg font-bold tracking-tight">
+              {job.role} <span class="hybrid-muted font-medium">at {job.company}</span>
+            </h3>
+            <p class="hybrid-muted mt-2 text-sm leading-relaxed">{job.summary}</p>
+            <ul class="hybrid-muted mt-4 space-y-2 text-sm">
+              {job.highlights.map((h) => (
+                <li class="flex gap-2.5">
+                  <span class="font-mono-tech font-bold text-lime-600">→</span>
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              {job.tags.map((tag) => (
+                <span class="hybrid-chip rounded-md px-2 py-0.5 font-mono-tech text-[11px] font-medium">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section class="mt-12">
+    <div class="mb-5 flex items-center justify-between">
+      <h2 class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+        <span class="inline-block h-3 w-3 rounded-xs border border-zinc-950 bg-lime-300"></span>
+        Education
+      </h2>
+      <span class="hybrid-subtle inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-wider">
+        <GraduationCap className="h-3.5 w-3.5" />
+        Academic
+      </span>
+    </div>
+
+    <div class="grid gap-5">
+      {education.map((edu) => (
+        <article class="hybrid-card rounded-2xl p-6 sm:p-7">
+          <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+            <div>
+              <h3 class="text-lg font-bold tracking-tight">
+                {edu.degree} in {edu.field}
+              </h3>
+              <p class="hybrid-muted mt-0.5 text-sm font-medium">
+                {edu.institution} · <span class="hybrid-subtle font-mono-tech text-xs">{edu.location}</span>
+              </p>
+            </div>
+            <span class="hybrid-chip w-fit rounded-lg px-2.5 py-0.5 font-mono-tech text-xs font-semibold">
+              {formatPeriod(edu.start, edu.end)}
+            </span>
+          </div>
+          <ul class="hybrid-muted mt-4 space-y-2 text-sm">
+            {edu.highlights.map((h) => (
+              <li class="flex gap-2.5">
+                <span class="font-mono-tech font-bold text-lime-600">→</span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

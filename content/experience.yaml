@@ -1,0 +1,88 @@
+- company: "Google"
+  role: "Software Engineer III"
+  location: "Cambridge, MA"
+  start: "2025-11"
+  end: "Present"
+  summary: "Leading backend storage and backup architecture in Go for AlloyDB within Google Cloud Backup & DR."
+  highlights:
+    - "Engineered the backend architecture in Go enabling AlloyDB backup support within Google Cloud Backup & DR, designing internal APIs and granular IAM controls for cross-service communication."
+    - "Authored technical design documents for AlloyDB integration features, defining API contracts and driving architectural consensus across cross-functional teams."
+  tags:
+    - "Go"
+    - "AlloyDB"
+    - "IAM"
+    - "Distributed Systems"
+
+- company: "Google"
+  role: "Software Engineer II"
+  location: "Cambridge, MA"
+  start: "2024-05"
+  end: "2025-11"
+  summary: "Built distributed backup pipelines and reliability improvements across AlloyDB, Cloud Spanner, and Google Distributed Cloud."
+  highlights:
+    - "Implemented a distributed data pipeline in Go backed by Cloud Spanner to automate backup expiration and enforce user-defined retention policies."
+    - "Improved Google Distributed Cloud stability by building comprehensive test suites and performing root cause analysis on critical defects."
+  tags:
+    - "Go"
+    - "Cloud Spanner"
+    - "AlloyDB"
+    - "Distributed Systems"
+
+- company: "Cisco"
+  role: "Software Engineering Co-Op"
+  location: "Maynard, MA"
+  start: "2023-11"
+  end: "2024-04"
+  summary: "Built a next-generation hardware test framework and CLI in Python for optical networking boards."
+  highlights:
+    - "Engineered a next-generation product test framework and CLI in Python."
+    - "Implemented hardware control logic in Python on Raspberry Pi 4B over I2C, SPI, and GPIO to interface with test optics boards, cutting operating costs by 80%."
+  tags:
+    - "Python"
+    - "CLI"
+    - "Raspberry Pi"
+    - "I2C"
+    - "SPI"
+    - "GPIO"
+
+- company: "Meta"
+  role: "Software Engineering Intern"
+  location: "New York, NY"
+  start: "2022-05"
+  end: "2022-08"
+  summary: "Architected an internal API streamlining code review workflows for machine learning models."
+  highlights:
+    - "Architected an internal API in PHP to streamline the code review process for machine learning models."
+    - "Identified and resolved inefficiencies in the existing database model."
+    - "Collaborated with cross-functional teams to deliver features serving a wide range of internal users."
+  tags:
+    - "PHP"
+    - "APIs"
+    - "Databases"
+    - "ML Tooling"
+
+- company: "Facebook"
+  role: "Software Engineering Intern"
+  location: "New York, NY"
+  start: "2021-05"
+  end: "2021-08"
+  summary: "Built Memcached write-enforcement rules and log-analysis tooling."
+  highlights:
+    - "Designed a mechanism in PHP to enforce custom rules when writing to Memcached."
+    - "Built Python scripts to process and analyze large-scale enforcement logging data."
+  tags:
+    - "PHP"
+    - "Memcached"
+    - "Python"
+
+- company: "Facebook"
+  role: "Software Engineering Intern"
+  location: "Menlo Park, CA"
+  start: "2020-06"
+  end: "2020-08"
+  summary: "Developed production Android applications."
+  highlights:
+    - "Built and shipped Android application features in a production environment."
+  tags:
+    - "Android"
+    - "Java"

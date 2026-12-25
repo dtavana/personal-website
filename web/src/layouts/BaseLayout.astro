@@ -1,0 +1,175 @@
+---
+import "../styles/global.css";
+import SocialIcon from "../components/SocialIcon.astro";
+import { getPortfolio } from "../lib/content";
+import { Moon, Sun } from "lucide-react";
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: "home" | "experience" | "projects";
+}
+
+const {
+  title,
+  description = "Personal portfolio and API for Darian Tavana.",
+  activeNav,
+} = Astro.props;
+
+const { profile } = getPortfolio();
+const year = new Date().getFullYear();
+
+const navItems = [
+  { id: "home", label: "Home", href: "/" },
+  { id: "experience", label: "Experience", href: "/experience" },
+  { id: "projects", label: "Projects", href: "/projects" },
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        var stored = localStorage.getItem("color-scheme");
+        if (meta && (stored === "light" || stored === "dark")) {
+          meta.setAttribute("content", stored);
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="hybrid-canvas min-h-screen">
+    <div class="mx-auto flex min-h-screen max-w-5xl flex-col px-5 py-6 sm:px-6 sm:py-10">
+      <header class="hybrid-card sticky top-4 z-40 mb-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:px-5">
+        <a
+          href="/"
+          class="flex items-center gap-2 font-mono-tech text-sm font-bold tracking-tight"
+        >
+          <span class="inline-block h-2.5 w-2.5 rounded-sm border border-zinc-950 bg-lime-300"></span>
+          <span>dtavana<span class="hybrid-subtle">.dev</span></span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-1.5 sm:gap-2">
+          {navItems.map((item) => {
+            const isActive = activeNav === item.id;
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                class:list={[
+                  "rounded-lg px-2.5 py-1.5 text-xs font-semibold sm:px-3 sm:text-sm",
+                  isActive ? "hybrid-nav-active" : "hybrid-nav-link",
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+          <a
+            href="/api/docs"
+            class="hybrid-chip hidden rounded-lg px-2.5 py-1.5 font-mono-tech text-xs font-semibold transition hover:opacity-85 sm:inline-flex"
+          >
+            API Docs
+          </a>
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label="Toggle color scheme"
+            title="Toggle dark/light mode"
+            class="theme-toggle hybrid-btn-outline ml-1 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg"
+          >
+            <span class="icon-to-light items-center justify-center">
+              <Sun className="h-4 w-4" />
+            </span>
+            <span class="icon-to-dark items-center justify-center">
+              <Moon className="h-4 w-4" />
+            </span>
+          </button>
+        </nav>
+      </header>
+
+      <main class="flex-1">
+        <slot />
+      </main>
+
+      <footer class="hybrid-card mt-16 flex flex-col items-center justify-between gap-4 rounded-2xl px-5 py-4 text-xs sm:flex-row">
+        <p class="hybrid-subtle font-mono-tech">
+          © {year} {profile.name}
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          {profile.socials.map((s) => (
+            <a
+              href={s.url}
+              class="hybrid-muted inline-flex items-center gap-1.5 font-medium transition hover:text-current"
+              target={s.url.startsWith("http") ? "_blank" : undefined}
+              rel={s.url.startsWith("http") ? "noopener noreferrer" : undefined}
+            >
+              <SocialIcon name={s.icon} class="h-3.5 w-3.5" />
+              <span>{s.label}</span>
+            </a>
+          ))}
+          <a
+            href="/api/docs"
+            class="hybrid-chip rounded-md px-2 py-0.5 font-mono-tech text-[11px] font-semibold transition hover:opacity-85"
+          >
+            API Docs
+          </a>
+        </div>
+      </footer>
+    </div>
+
+    <script is:inline>
+      function getSystemScheme() {
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      function getRenderedScheme() {
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        var content = meta ? meta.getAttribute("content") : "light dark";
+        if (content === "light" || content === "dark") return content;
+        return getSystemScheme();
+      }
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (!meta) return;
+          var current = getRenderedScheme();
+          var target = current === "dark" ? "light" : "dark";
+          try {
+            if (target === getSystemScheme()) {
+              localStorage.removeItem("color-scheme");
+              meta.setAttribute("content", "light dark");
+            } else {
+              localStorage.setItem("color-scheme", target);
+              meta.setAttribute("content", target);
+            }
+          } catch (e) {
+            meta.setAttribute("content", target);
+          }
+        });
+      });
+      window.addEventListener("storage", function (e) {
+        if (e.key === "color-scheme") {
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark"
+            );
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

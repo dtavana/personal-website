@@ -1,0 +1,16 @@
+# Node / Astro
+web/node_modules/
+web/.astro/
+web/dist/
+!web/dist/.gitkeep
+
+# Go binaries & build artifacts
+bin/
+*.exe
+*.test
+*.out
+
+# Environment & local files
+.env
+.env.local
+.DS_Store

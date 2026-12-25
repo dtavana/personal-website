@@ -1,0 +1,108 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPortfolio } from "../../lib/content";
+import { ArrowRight, ExternalLink, FolderGit2, GitBranch } from "lucide-react";
+
+const { profile, projects } = getPortfolio();
+
+const statusTone = (status: string) => {
+  const s = status.toLowerCase();
+  if (s.includes("active")) return "hybrid-status-lime";
+  if (s.includes("progress")) return "hybrid-status-amber";
+  return "hybrid-status-sky";
+};
+---
+
+<BaseLayout
+  title={`Projects — ${profile.name}`}
+  description={`Selected engineering projects by ${profile.name}.`}
+  activeNav="projects"
+>
+  <section class="hybrid-card-primary rounded-2xl p-8">
+    <div class="mb-3 flex flex-wrap items-center gap-2.5">
+      <span class="hybrid-status-sky inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[11px] font-semibold uppercase tracking-wide">
+        <FolderGit2 className="h-3 w-3" />
+        Project Index
+      </span>
+      <span class="hybrid-chip rounded-full px-2.5 py-0.5 font-mono-tech text-[11px] font-semibold">
+        {projects.length} {projects.length === 1 ? "project" : "projects"}
+      </span>
+    </div>
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+      Projects
+    </h1>
+    <p class="hybrid-muted mt-3 max-w-2xl text-sm leading-relaxed">
+      Systems, infrastructure tooling, and web services built with Go, Kubernetes, and modern static tooling.
+    </p>
+  </section>
+
+  <section class="mt-10 grid gap-6 md:grid-cols-2">
+    {projects.map((project) => (
+      <article class="hybrid-card hybrid-card-interactive flex flex-col justify-between rounded-2xl p-6">
+        <div>
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <span
+              class={`rounded-md px-2.5 py-0.5 font-mono-tech text-[10px] font-bold uppercase tracking-wider ${statusTone(project.status)}`}
+            >
+              {project.status}
+            </span>
+            <span class="hybrid-subtle font-mono-tech text-xs">{project.date}</span>
+          </div>
+
+          <h2 class="text-lg font-extrabold tracking-tight">
+            <a href={`/projects/${project.slug}`} class="hover:underline">
+              {project.title}
+            </a>
+          </h2>
+
+          <p class="hybrid-muted mt-2 text-sm leading-relaxed">
+            {project.summary}
+          </p>
+
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span class="hybrid-chip rounded-md px-2 py-0.5 font-mono-tech text-[11px] font-medium">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div class="hybrid-divider mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            {project.repo && (
+              <a
+                href={project.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hybrid-btn-outline inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono-tech text-xs font-semibold"
+              >
+                <GitBranch className="h-3.5 w-3.5" />
+                Repo
+              </a>
+            )}
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hybrid-btn-outline inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono-tech text-xs font-semibold"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Demo
+              </a>
+            )}
+          </div>
+
+          <a
+            href={`/projects/${project.slug}`}
+            class="inline-flex items-center gap-1 font-mono-tech text-xs font-bold transition hover:translate-x-0.5"
+          >
+            Details
+            <ArrowRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </article>
+    ))}
+  </section>
+</BaseLayout>

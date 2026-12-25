@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ArrowLeft, Code2 } from "lucide-react";
+---
+
+<BaseLayout title="404 — Not Found" description="Page not found on dtavana.dev.">
+  <section class="mx-auto flex max-w-xl flex-col items-center justify-center py-14 text-center">
+    <div class="hybrid-card-primary w-full rounded-2xl p-8 sm:p-10">
+      <span class="hybrid-status-amber inline-flex items-center rounded-full px-3 py-1 font-mono-tech text-xs font-bold uppercase tracking-widest">
+        Error 404
+      </span>
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
+        Page not found
+      </h1>
+      <p class="hybrid-muted mx-auto mt-3 max-w-md text-sm leading-relaxed">
+        That route doesn't exist. Head back to the home page, browse projects, or inspect the public API docs.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="/"
+          class="hybrid-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back home
+        </a>
+        <a
+          href="/api/docs"
+          class="hybrid-btn-outline inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          <Code2 className="h-4 w-4" />
+          API Docs
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

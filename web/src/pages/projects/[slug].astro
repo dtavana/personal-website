@@ -1,0 +1,106 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPortfolio, type Project } from "../../lib/content";
+import { ArrowLeft, Calendar, ExternalLink, GitBranch } from "lucide-react";
+
+export function getStaticPaths() {
+  const { projects } = getPortfolio();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { profile } = getPortfolio();
+
+const statusTone = (status: string) => {
+  const s = status.toLowerCase();
+  if (s.includes("active")) return "hybrid-status-lime";
+  if (s.includes("progress")) return "hybrid-status-amber";
+  return "hybrid-status-sky";
+};
+---
+
+<BaseLayout
+  title={`${project.title} — ${profile.name}`}
+  description={project.summary}
+  activeNav="projects"
+>
+  <div class="mb-6">
+    <a
+      href="/projects"
+      class="hybrid-btn-outline inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-mono-tech text-xs font-semibold"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" />
+      Back to projects
+    </a>
+  </div>
+
+  <article>
+    <header class="hybrid-card-primary rounded-2xl p-8">
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <span
+          class={`rounded-md px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider ${statusTone(project.status)}`}
+        >
+          {project.status}
+        </span>
+        <span class="hybrid-subtle inline-flex items-center gap-1.5 font-mono-tech text-xs">
+          <Calendar className="h-3.5 w-3.5" />
+          {project.date}
+        </span>
+      </div>
+
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+        {project.title}
+      </h1>
+
+      <p class="hybrid-muted mt-3 max-w-2xl text-base leading-relaxed">
+        {project.summary}
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-1.5">
+        {project.tags.map((tag) => (
+          <span class="hybrid-chip rounded-md px-2.5 py-0.5 font-mono-tech text-xs font-medium">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      {(project.repo || project.demo) && (
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          {project.repo && (
+            <a
+              href={project.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hybrid-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
+            >
+              <GitBranch className="h-4 w-4" />
+              View Repository
+            </a>
+          )}
+          {project.demo && (
+            <a
+              href={project.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hybrid-btn-outline inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+            >
+              <ExternalLink className="h-4 w-4" />
+              Live Demo
+            </a>
+          )}
+        </div>
+      )}
+    </header>
+
+    <section class="hybrid-card mt-8 rounded-2xl p-7 sm:p-9">
+      <div class="hybrid-prose" set:html={project.html} />
+    </section>
+  </article>
+</BaseLayout>
