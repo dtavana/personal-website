@@ -19,10 +19,12 @@ const {
 const { profile } = getPortfolio();
 const year = new Date().getFullYear();
 
+const isHome = activeNav === "home";
 const navItems = [
-  { id: "home", label: "Home", href: "/" },
-  { id: "experience", label: "Experience", href: "/experience" },
-  { id: "projects", label: "Projects", href: "/projects" },
+  { id: "home", label: "Home", href: isHome ? "#home" : "/#home" },
+  { id: "projects", label: "Projects", href: isHome ? "#projects" : "/#projects" },
+  { id: "experience", label: "Experience", href: isHome ? "#experience" : "/#experience" },
+  { id: "education", label: "Education", href: isHome ? "#education" : "/#education" },
 ] as const;
 ---
 
@@ -61,15 +63,16 @@ const navItems = [
           <span>dtavana<span class="hybrid-subtle">.dev</span></span>
         </a>
 
-        <nav aria-label="Primary" class="flex items-center gap-1.5 sm:gap-2">
+        <nav aria-label="Primary" class="flex flex-wrap items-center gap-1 sm:gap-2">
           {navItems.map((item) => {
             const isActive = activeNav === item.id;
             return (
               <a
                 href={item.href}
-                aria-current={isActive ? "page" : undefined}
+                data-nav-section={item.id}
+                aria-current={isActive ? (isHome ? "location" : "page") : undefined}
                 class:list={[
-                  "rounded-lg px-2.5 py-1.5 text-xs font-semibold sm:px-3 sm:text-sm",
+                  "rounded-lg px-2 py-1 text-xs font-semibold transition sm:px-3 sm:py-1.5 sm:text-sm",
                   isActive ? "hybrid-nav-active" : "hybrid-nav-link",
                 ]}
               >
@@ -79,9 +82,9 @@ const navItems = [
           })}
           <a
             href="/api/docs"
-            class="hybrid-chip hidden rounded-lg px-2.5 py-1.5 font-mono-tech text-xs font-semibold transition hover:opacity-85 sm:inline-flex"
+            class="hybrid-chip inline-flex rounded-lg px-2 py-1 font-mono-tech text-xs font-semibold transition hover:opacity-85 sm:px-2.5 sm:py-1.5"
           >
-            API Docs
+            API
           </a>
           <button
             type="button"
@@ -170,6 +173,67 @@ const navItems = [
           }
         }
       });
+
+      // Scroll-spy for single-page sections on the home page.
+      (function () {
+        var sections = Array.from(document.querySelectorAll("[data-spy-section]"));
+        var links = Array.from(document.querySelectorAll("[data-nav-section]"));
+        if (!sections.length || !links.length) return;
+
+        function setActive(id) {
+          links.forEach(function (link) {
+            var active = link.getAttribute("data-nav-section") === id;
+            link.classList.toggle("hybrid-nav-active", active);
+            link.classList.toggle("hybrid-nav-link", !active);
+            if (active) {
+              link.setAttribute("aria-current", "location");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          });
+        }
+
+        var visible = new Map();
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              var id = entry.target.getAttribute("data-spy-section");
+              if (!id) return;
+              if (entry.isIntersecting) {
+                visible.set(id, entry.intersectionRatio);
+              } else {
+                visible.delete(id);
+              }
+            });
+            if (visible.size > 0) {
+              var best = sections.find(function (s) {
+                return visible.has(s.getAttribute("data-spy-section"));
+              });
+              if (best) setActive(best.getAttribute("data-spy-section"));
+            }
+          },
+          { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5] }
+        );
+
+        sections.forEach(function (sec) {
+          observer.observe(sec);
+        });
+
+        window.addEventListener(
+          "scroll",
+          function () {
+            if (window.scrollY < 80) {
+              setActive(sections[0].getAttribute("data-spy-section"));
+            } else if (
+              window.innerHeight + window.scrollY >=
+              document.documentElement.scrollHeight - 40
+            ) {
+              setActive(sections[sections.length - 1].getAttribute("data-spy-section"));
+            }
+          },
+          { passive: true }
+        );
+      })();
     </script>
   </body>
 </html>

@@ -3,14 +3,14 @@
   location: "Cambridge, MA"
   start: "2025-11"
   end: "Present"
-  summary: "Leading backend storage and backup architecture in Go for AlloyDB within Google Cloud Backup & DR."
+  summary: "Working on cloud database storage systems for AlloyDB."
   highlights:
-    - "Engineered the backend architecture in Go enabling AlloyDB backup support within Google Cloud Backup & DR, designing internal APIs and granular IAM controls for cross-service communication."
-    - "Authored technical design documents for AlloyDB integration features, defining API contracts and driving architectural consensus across cross-functional teams."
+    - "Designing and building backend storage infrastructure in Go for Google Cloud AlloyDB."
+    - "Authoring technical design documents, defining internal API contracts, and driving architectural consensus across cross-functional teams."
   tags:
     - "Go"
     - "AlloyDB"
-    - "IAM"
+    - "Storage Systems"
     - "Distributed Systems"
 
 - company: "Google"
@@ -18,15 +18,17 @@
   location: "Cambridge, MA"
   start: "2024-05"
   end: "2025-11"
-  summary: "Built distributed backup pipelines and reliability improvements across AlloyDB, Cloud Spanner, and Google Distributed Cloud."
+  summary: "Built AlloyDB backup architecture in Google Cloud Backup & DR (GCBDR), then improved reliability across Google Distributed Cloud (GDC)."
   highlights:
-    - "Implemented a distributed data pipeline in Go backed by Cloud Spanner to automate backup expiration and enforce user-defined retention policies."
-    - "Improved Google Distributed Cloud stability by building comprehensive test suites and performing root cause analysis on critical defects."
+    - "GCBDR: Engineered the Go backend architecture enabling AlloyDB backup support, designing internal APIs and granular IAM controls for cross-service communication."
+    - "GCBDR: Implemented a distributed data pipeline in Go backed by Cloud Spanner to automate backup expiration and enforce user-defined retention policies."
+    - "GDC: Enhanced Google Distributed Cloud stability by building comprehensive test suites and performing root cause analysis to resolve critical product defects."
   tags:
     - "Go"
+    - "GCBDR"
+    - "GDC"
     - "Cloud Spanner"
-    - "AlloyDB"
-    - "Distributed Systems"
+    - "IAM"
 
 - company: "Cisco"
   role: "Software Engineering Co-Op"

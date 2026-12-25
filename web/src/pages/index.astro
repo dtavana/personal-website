@@ -24,7 +24,7 @@ const statusTone = (status: string) => {
   activeNav="home"
 >
   <!-- Bento Hero -->
-  <section class="grid gap-5 md:grid-cols-3">
+  <section id="home" data-spy-section="home" class="grid scroll-mt-24 gap-5 md:grid-cols-3">
     <div class="hybrid-card-primary rounded-2xl p-8 md:col-span-2">
       <div class="mb-5 flex flex-wrap items-center gap-3">
         <span class="hybrid-status-lime inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tech text-[11px] font-semibold uppercase tracking-wide">
@@ -101,7 +101,7 @@ const statusTone = (status: string) => {
   </section>
 
   <!-- Featured Projects -->
-  <section id="projects" class="mt-14">
+  <section id="projects" data-spy-section="projects" class="mt-14 scroll-mt-24">
     <div class="mb-5 flex items-center justify-between gap-4">
       <h2 class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
         <span class="inline-block h-3 w-3 rounded-xs border border-zinc-950 bg-sky-300"></span>
@@ -148,7 +148,7 @@ const statusTone = (status: string) => {
   </section>
 
   <!-- Experience Highlights -->
-  <section id="experience" class="mt-14">
+  <section id="experience" data-spy-section="experience" class="mt-14 scroll-mt-24">
     <div class="mb-5 flex items-center justify-between gap-4">
       <h2 class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
         <span class="inline-block h-3 w-3 rounded-xs border border-zinc-950 bg-amber-300"></span>
@@ -175,7 +175,7 @@ const statusTone = (status: string) => {
             </h3>
             <p class="hybrid-muted mt-1.5 text-sm">{job.summary}</p>
             <ul class="hybrid-muted mt-3 space-y-1.5 text-sm">
-              {job.highlights.slice(0, 2).map((h) => (
+              {job.highlights.map((h) => (
                 <li class="flex gap-2">
                   <span class="font-mono-tech font-bold text-lime-600">→</span>
                   <span>{h}</span>
@@ -196,7 +196,7 @@ const statusTone = (status: string) => {
   </section>
 
   <!-- Education Summary -->
-  <section id="education" class="mt-14">
+  <section id="education" data-spy-section="education" class="mt-14 scroll-mt-24">
     <h2 class="mb-5 flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
       <span class="inline-block h-3 w-3 rounded-xs border border-zinc-950 bg-lime-300"></span>
       Education

@@ -47,6 +47,7 @@ func NewPublicRouter(cfg Config) http.Handler {
 	humaCfg := huma.DefaultConfig("Personal Website Public API", s.version)
 	humaCfg.Info.Description = "Public API for dtavana.dev. Portfolio data routes are internal-only."
 	humaCfg.DocsPath = "/api/docs"
+	humaCfg.DocsRenderer = huma.DocsRendererScalar
 	humaCfg.OpenAPIPath = "/api/openapi"
 	humaCfg.SchemasPath = "/api/schemas"
 
@@ -72,6 +73,7 @@ func NewInternalRouter(cfg Config) http.Handler {
 	humaCfg := huma.DefaultConfig("Personal Website Internal API", s.version)
 	humaCfg.Info.Description = "Internal-only API exposing structured portfolio data for dtavana.dev."
 	humaCfg.DocsPath = "/internal/api/docs"
+	humaCfg.DocsRenderer = huma.DocsRendererScalar
 	humaCfg.OpenAPIPath = "/internal/api/openapi"
 	humaCfg.SchemasPath = "/internal/api/schemas"
 	humaCfg.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
