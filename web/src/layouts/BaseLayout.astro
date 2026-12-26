@@ -180,7 +180,10 @@ const navItems = [
         var links = Array.from(document.querySelectorAll("[data-nav-section]"));
         if (!sections.length || !links.length) return;
 
+        var currentId = "";
         function setActive(id) {
+          if (!id || id === currentId) return;
+          currentId = id;
           links.forEach(function (link) {
             var active = link.getAttribute("data-nav-section") === id;
             link.classList.toggle("hybrid-nav-active", active);
@@ -193,46 +196,40 @@ const navItems = [
           });
         }
 
-        var visible = new Map();
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              var id = entry.target.getAttribute("data-spy-section");
-              if (!id) return;
-              if (entry.isIntersecting) {
-                visible.set(id, entry.intersectionRatio);
-              } else {
-                visible.delete(id);
-              }
-            });
-            if (visible.size > 0) {
-              var best = sections.find(function (s) {
-                return visible.has(s.getAttribute("data-spy-section"));
-              });
-              if (best) setActive(best.getAttribute("data-spy-section"));
+        function updateActive() {
+          if (window.scrollY < 80) {
+            setActive(sections[0].getAttribute("data-spy-section"));
+            return;
+          }
+          if (
+            window.innerHeight + window.scrollY >=
+            document.documentElement.scrollHeight - 60
+          ) {
+            setActive(sections[sections.length - 1].getAttribute("data-spy-section"));
+            return;
+          }
+          var activeId = sections[0].getAttribute("data-spy-section");
+          for (var i = 0; i < sections.length; i++) {
+            if (sections[i].getBoundingClientRect().top <= 160) {
+              activeId = sections[i].getAttribute("data-spy-section");
             }
-          },
-          { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5] }
-        );
+          }
+          setActive(activeId);
+        }
 
-        sections.forEach(function (sec) {
-          observer.observe(sec);
-        });
+        var ticking = false;
+        function scheduleUpdate() {
+          if (ticking) return;
+          ticking = true;
+          window.requestAnimationFrame(function () {
+            ticking = false;
+            updateActive();
+          });
+        }
 
-        window.addEventListener(
-          "scroll",
-          function () {
-            if (window.scrollY < 80) {
-              setActive(sections[0].getAttribute("data-spy-section"));
-            } else if (
-              window.innerHeight + window.scrollY >=
-              document.documentElement.scrollHeight - 40
-            ) {
-              setActive(sections[sections.length - 1].getAttribute("data-spy-section"));
-            }
-          },
-          { passive: true }
-        );
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate, { passive: true });
+        updateActive();
       })();
     </script>
   </body>
