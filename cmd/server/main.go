@@ -14,6 +14,7 @@ import (
 	rootcontent "github.com/dtavana/personal-website/content"
 	"github.com/dtavana/personal-website/internal/api"
 	"github.com/dtavana/personal-website/internal/content"
+	"github.com/dtavana/personal-website/internal/homelab"
 	"github.com/dtavana/personal-website/internal/store"
 	"github.com/dtavana/personal-website/web"
 )
@@ -50,10 +51,37 @@ func main() {
 	db := store.NewMemoryStore()
 	defer db.Close()
 
+	var homelabClient *homelab.Client
+	if promURL := os.Getenv("PROMETHEUS_URL"); promURL != "" {
+		cacheTTL := homelab.DefaultCacheTTL
+		if rawTTL := os.Getenv("HOMELAB_CACHE_TTL"); rawTTL != "" {
+			parsedTTL, parseErr := time.ParseDuration(rawTTL)
+			if parseErr != nil || parsedTTL <= 0 {
+				logger.Warn("invalid HOMELAB_CACHE_TTL; using default", "value", rawTTL, "default", cacheTTL.String())
+			} else {
+				cacheTTL = parsedTTL
+			}
+		}
+		client, clientErr := homelab.NewClient(homelab.Config{
+			BaseURL:  promURL,
+			CacheTTL: cacheTTL,
+			Logger:   logger,
+		})
+		if clientErr != nil {
+			logger.Error("invalid PROMETHEUS_URL; /internal/api/v1/homelab/summary will return 503", "error", clientErr)
+		} else {
+			homelabClient = client
+			logger.Info("homelab monitoring enabled", "cache_ttl", cacheTTL.String())
+		}
+	} else {
+		logger.Info("PROMETHEUS_URL not set; /internal/api/v1/homelab/summary will return 503")
+	}
+
 	cfg := api.Config{
 		Version:          version,
 		InternalAPIToken: internalToken,
 		Portfolio:        portfolio,
+		Homelab:          homelabClient,
 		Store:            db,
 		Logger:           logger,
 		StaticFS:         staticFS,

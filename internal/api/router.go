@@ -11,6 +11,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 	"github.com/dtavana/personal-website/internal/content"
+	"github.com/dtavana/personal-website/internal/homelab"
 	authmw "github.com/dtavana/personal-website/internal/middleware"
 	"github.com/dtavana/personal-website/internal/store"
 	"github.com/go-chi/chi/v5"
@@ -22,6 +23,7 @@ type Server struct {
 	version   string
 	startedAt time.Time
 	portfolio *content.Portfolio
+	homelab   *homelab.Client
 	store     store.Store
 	logger    *slog.Logger
 	staticFS  fs.FS
@@ -32,6 +34,7 @@ type Config struct {
 	Version          string
 	InternalAPIToken string
 	Portfolio        *content.Portfolio
+	Homelab          *homelab.Client
 	Store            store.Store
 	Logger           *slog.Logger
 	StaticFS         fs.FS
@@ -91,6 +94,7 @@ func NewInternalRouter(cfg Config) http.Handler {
 	humaAPI := humachi.New(r, humaCfg)
 	s.registerHealthRoutes(humaAPI, "/internal/api/v1")
 	s.registerPortfolioRoutes(humaAPI, "/internal/api/v1")
+	s.registerHomelabRoutes(humaAPI, "/internal/api/v1")
 
 	return r
 }
@@ -109,6 +113,7 @@ func newBaseServer(cfg Config) (*Server, *chi.Mux) {
 		version:   version,
 		startedAt: time.Now(),
 		portfolio: cfg.Portfolio,
+		homelab:   cfg.Homelab,
 		store:     cfg.Store,
 		logger:    logger,
 		staticFS:  cfg.StaticFS,
