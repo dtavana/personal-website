@@ -13,6 +13,7 @@ import (
 	"github.com/dtavana/personal-website/internal/content"
 	"github.com/dtavana/personal-website/internal/homelab"
 	authmw "github.com/dtavana/personal-website/internal/middleware"
+	"github.com/dtavana/personal-website/internal/pihole"
 	"github.com/dtavana/personal-website/internal/store"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -25,6 +26,7 @@ type Server struct {
 	portfolio *content.Portfolio
 	homelab   *homelab.Client
 	store     store.Store
+	pihole    *pihole.Client
 	logger    *slog.Logger
 	staticFS  fs.FS
 }
@@ -36,6 +38,7 @@ type Config struct {
 	Portfolio        *content.Portfolio
 	Homelab          *homelab.Client
 	Store            store.Store
+	Pihole           *pihole.Client
 	Logger           *slog.Logger
 	StaticFS         fs.FS
 }
@@ -95,6 +98,7 @@ func NewInternalRouter(cfg Config) http.Handler {
 	s.registerHealthRoutes(humaAPI, "/internal/api/v1")
 	s.registerPortfolioRoutes(humaAPI, "/internal/api/v1")
 	s.registerHomelabRoutes(humaAPI, "/internal/api/v1")
+	s.registerPiholeRoutes(humaAPI, "/internal/api/v1")
 
 	return r
 }
@@ -115,6 +119,7 @@ func newBaseServer(cfg Config) (*Server, *chi.Mux) {
 		portfolio: cfg.Portfolio,
 		homelab:   cfg.Homelab,
 		store:     cfg.Store,
+		pihole:    cfg.Pihole,
 		logger:    logger,
 		staticFS:  cfg.StaticFS,
 	}

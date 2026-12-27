@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/dtavana/personal-website/internal/api"
 	"github.com/dtavana/personal-website/internal/content"
 	"github.com/dtavana/personal-website/internal/homelab"
+	"github.com/dtavana/personal-website/internal/pihole"
 	"github.com/dtavana/personal-website/internal/store"
 	"github.com/dtavana/personal-website/web"
 )
@@ -77,12 +79,35 @@ func main() {
 		logger.Info("PROMETHEUS_URL not set; /internal/api/v1/homelab/summary will return 503")
 	}
 
+	var piholeClient *pihole.Client
+	if piholeURL := strings.TrimSpace(os.Getenv("PIHOLE_URL")); piholeURL != "" {
+		cacheTTL := pihole.DefaultCacheTTL
+		if raw := strings.TrimSpace(os.Getenv("PIHOLE_CACHE_TTL")); raw != "" {
+			if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
+				cacheTTL = parsed
+			} else {
+				logger.Warn("invalid PIHOLE_CACHE_TTL; using default", "default", cacheTTL.String())
+			}
+		}
+		client, err := pihole.NewClient(pihole.Config{
+			BaseURL:  piholeURL,
+			Password: os.Getenv("PIHOLE_PASSWORD"),
+			CacheTTL: cacheTTL,
+		})
+		if err != nil {
+			logger.Error("invalid Pi-hole configuration; endpoint will return 503", "error", err)
+		} else {
+			piholeClient = client
+			logger.Info("pi-hole client configured", "cache_ttl", cacheTTL.String())
+		}
+	}
 	cfg := api.Config{
 		Version:          version,
 		InternalAPIToken: internalToken,
 		Portfolio:        portfolio,
 		Homelab:          homelabClient,
 		Store:            db,
+		Pihole:           piholeClient,
 		Logger:           logger,
 		StaticFS:         staticFS,
 	}
