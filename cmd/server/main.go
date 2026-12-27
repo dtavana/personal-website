@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"github.com/dtavana/personal-website/internal/api"
 	"github.com/dtavana/personal-website/internal/content"
 	"github.com/dtavana/personal-website/internal/homelab"
+	"github.com/dtavana/personal-website/internal/homeassistant"
 	"github.com/dtavana/personal-website/internal/pihole"
 	"github.com/dtavana/personal-website/internal/store"
 	"github.com/dtavana/personal-website/web"
@@ -101,6 +103,8 @@ func main() {
 			logger.Info("pi-hole client configured", "cache_ttl", cacheTTL.String())
 		}
 	}
+
+	haClient := newHomeAssistantClient(logger)
 	cfg := api.Config{
 		Version:          version,
 		InternalAPIToken: internalToken,
@@ -108,6 +112,7 @@ func main() {
 		Homelab:          homelabClient,
 		Store:            db,
 		Pihole:           piholeClient,
+		HomeAssistant:    haClient,
 		Logger:           logger,
 		StaticFS:         staticFS,
 	}
@@ -164,6 +169,68 @@ func main() {
 			logger.Error("internal graceful shutdown error", "error", err)
 		}
 	}
+}
+
+func newHomeAssistantClient(logger *slog.Logger) *homeassistant.Client {
+	haURL := os.Getenv("HOME_ASSISTANT_URL")
+	haToken := os.Getenv("HOME_ASSISTANT_TOKEN")
+	if haURL == "" && haToken == "" {
+		return nil
+	}
+	if haURL == "" || haToken == "" {
+		logger.Warn("home assistant partially configured; /internal/api/v1/home/summary will return 503",
+			"url_set", haURL != "",
+			"token_set", haToken != "",
+		)
+		return nil
+	}
+
+	entities := homeassistant.ParseEntityList(os.Getenv("HOME_ASSISTANT_ENTITIES"))
+
+	lowBatteryThreshold := homeassistant.DefaultLowBatteryThreshold
+	if raw := os.Getenv("HOME_ASSISTANT_LOW_BATTERY_THRESHOLD"); raw != "" {
+		parsed, err := strconv.ParseFloat(raw, 64)
+		if err != nil || parsed <= 0 || parsed > 100 {
+			logger.Warn("invalid HOME_ASSISTANT_LOW_BATTERY_THRESHOLD; using default",
+				"default", homeassistant.DefaultLowBatteryThreshold,
+			)
+		} else {
+			lowBatteryThreshold = parsed
+		}
+	}
+
+	cacheTTL := homeassistant.DefaultCacheTTL
+	if raw := os.Getenv("HOME_ASSISTANT_CACHE_TTL"); raw != "" {
+		parsed, err := time.ParseDuration(raw)
+		if err != nil || parsed <= 0 {
+			logger.Warn("invalid HOME_ASSISTANT_CACHE_TTL; using default",
+				"default", homeassistant.DefaultCacheTTL.String(),
+			)
+		} else {
+			cacheTTL = parsed
+		}
+	}
+
+	client, err := homeassistant.NewClient(homeassistant.Config{
+		BaseURL:             haURL,
+		Token:               haToken,
+		Entities:            entities,
+		LowBatteryThreshold: lowBatteryThreshold,
+		CacheTTL:            cacheTTL,
+	})
+	if err != nil {
+		logger.Warn("failed to initialize home assistant client; /internal/api/v1/home/summary will return 503",
+			"error", err,
+		)
+		return nil
+	}
+
+	logger.Info("home assistant client enabled",
+		"entity_count", len(entities),
+		"low_battery_threshold", lowBatteryThreshold,
+		"cache_ttl", cacheTTL.String(),
+	)
+	return client
 }
 
 func envOr(key, fallback string) string {
