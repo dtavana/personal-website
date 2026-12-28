@@ -70,3 +70,48 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Trigger Renovate in homelab
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.HOMELAB_RENOVATE_TRIGGER_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::HOMELAB_RENOVATE_TRIGGER_TOKEN is not set; skipping Renovate trigger."
+            exit 0
+          fi
+
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          repo = "dtavana/homelab"
+          issue = "2"
+          unchecked = "- [ ] <!-- manual job -->"
+          checked = "- [x] <!-- manual job -->"
+
+          body = subprocess.check_output(
+              ["gh", "api", f"repos/{repo}/issues/{issue}", "--jq", ".body"],
+              text=True,
+          )
+
+          if checked in body:
+              print("Renovate manual trigger already checked; skipping.")
+              sys.exit(0)
+
+          if unchecked not in body:
+              print("::warning::Could not find Renovate manual trigger checkbox in issue #2.")
+              sys.exit(1)
+
+          updated = body.replace(unchecked, checked, 1)
+          payload = json.dumps({"body": updated})
+          subprocess.run(
+              ["gh", "api", "-X", "PATCH", f"repos/{repo}/issues/{issue}", "--input", "-"],
+              input=payload,
+              text=True,
+              check=True,
+              stdout=subprocess.DEVNULL,
+          )
+          print("Triggered Mend Renovate run on dtavana/homelab (issue #2).")
+          PY
